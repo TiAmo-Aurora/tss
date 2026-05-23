@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锦绣华裳 - 中国民族服饰智能设计系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cinnabar: #C53D43;
+            --vermillion: #D9381E;
+            --gold: #D4A853;
+            --gold-light: #F0D9A0;
+            --ink-black: #1A1A1D;
+            --ink-blue: #1E3A5F;
+            --paper-white: #FAF7F0;
+            --cream: #F5E6D3;
+            --jade: #4A7C59;
+            --purple: #6B4C9A;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(135deg, #1A1A1D 0%, #0D0D0F 50%, #1A1A1D 100%);
+            min-height: 100vh;
+            color: var(--paper-white);
+            overflow-x: hidden;
+        }
+
+        /* 水墨纹理背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(ellipse at 20% 30%, rgba(197, 61, 67, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(212, 168, 83, 0.08) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部标题 */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .title-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        h1 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 4rem;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(212, 168, 83, 0.3);
+            letter-spacing: 0.1em;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.2rem;
+            color: var(--gold-light);
+            margin-top: 10px;
+            letter-spacing: 0.3em;
+            opacity: 0.9;
+        }
+
+        .decorative-line {
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 20px auto;
+        }
+
+        /* 主布局 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 玻璃态卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cinnabar), var(--gold), var(--cinnabar));
+        }
+
+        .glass-card:hover {
+            border-color: rgba(212, 168, 83, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .material-icons-round {
+            color: var(--cinnabar);
+        }
+
+        /* 左侧面板 - 图片上传 */
+        .upload-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(212, 168, 83, 0.4);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--gold);
+            background: rgba(212, 168, 83, 0.05);
+        }
+
+        .upload-area .icon {
+            font-size: 64px;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            color: var(--paper-white);
+            opacity: 0.8;
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .preview-image.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* 模型选择 */
+        .model-select {
+            margin-top: 20px;
+        }
+
+        .model-select label {
+            display: block;
+            color: var(--gold-light);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            border-radius: 10px;
+            color: var(--paper-white);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23D4A853' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:hover, select:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.2);
+        }
+
+        /* 参数控制 */
+        .params-section {
+            margin-top: 25px;
+        }
+
+        .param-group {
+            margin-bottom: 20px;
+        }
+
+        .param-group label {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .param-group label span {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(212, 168, 83, 0.4);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 右侧面板 - 对话 */
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-content {
+            display: inline-block;
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 16px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--cinnabar), var(--vermillion));
+            color: var(--paper-white);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-content {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--paper-white);
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, var(--cinnabar), var(--vermillion));
+            margin-left: auto;
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-wrapper textarea {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            border-radius: 16px;
+            color: var(--paper-white);
+            font-size: 1rem;
+            font-family: 'Noto Serif SC', serif;
+            resize: none;
+            min-height: 56px;
+            max-height: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.2);
+        }
+
+        .input-wrapper textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .send-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--cinnabar), var(--vermillion));
+            border: none;
+            color: var(--paper-white);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(197, 61, 67, 0.4);
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .send-btn .material-icons-round {
+            font-size: 28px;
+        }
+
+        /* 图片生成按钮 */
+        .generate-btn {
+            width: 100%;
+            padding: 16px 32px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border: none;
+            border-radius: 12px;
+            color: var(--ink-black);
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212, 168, 83, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 生成结果 */
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-section.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-image {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-btn {
+            flex: 1;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .result-btn.primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border: none;
+            color: var(--ink-black);
+        }
+
+        .result-btn.secondary {
+            background: transparent;
+            border: 1px solid rgba(212, 168, 83, 0.4);
+            color: var(--gold);
+        }
+
+        .result-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.visible {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(212, 168, 83, 0.2);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 提示信息 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            padding: 15px 30px;
+            border-radius: 10px;
+            color: var(--paper-white);
+            font-size: 0.95rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--jade);
+        }
+
+        .toast.error {
+            border-color: var(--cinnabar);
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .glass-card {
+                padding: 20px;
+            }
+            
+            .chat-section {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题区域 -->
+        <header>
+            <div class="title-wrapper">
+                <h1>锦绣华裳</h1>
+                <p class="subtitle">中国民族服饰智能设计系统</p>
+            </div>
+            <div class="decorative-line"></div>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="main-layout">
+            <!-- 左侧：图片上传与分析 -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <span class="material-icons-round">photo_camera</span>
+                    服饰识别与分析
+                </h2>
+                
+                <div class="upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="icon material-icons-round">cloud_upload</div>
+                        <p>拖拽服饰图片到此处，或点击选择文件</p>
+                        <p style="font-size: 0.85rem; margin-top: 10px; opacity: 0.6;">支持 JPG、PNG 格式</p>
+                        <input type="file" id="imageInput" accept="image/*">
+                    </div>
+                    
+                    <img id="previewImage" class="preview-image" alt="预览图片">
+                    
+                    <div class="model-select">
+                        <label>选择分析模型</label>
+                        <select id="modelSelect">
+                            <option value="llava-v1.5-7b">LLaVA v1.5 7B</option>
+                            <option value="llava-v1.5-13b">LLaVA v1.5 13B</option>
+                            <option value="sharegpt4v-13b">ShareGPT4V 13B</option>
+                        </select>
+                    </div>
+                    
+                    <button class="generate-btn" id="analyzeBtn" onclick="analyzeImage()">
+                        <span class="material-icons-round">psychology</span>
+                        开始分析服饰
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧：智能对话 -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <span class="material-icons-round">chat</span>
+                    服饰咨询对话
+                </h2>
+                
+                <div class="chat-section">
+                    <div class="chat-container" id="chatContainer">
+                        <div class="message assistant">
+                            <div class="message-avatar">🎋</div>
+                            <div class="message-content">
+                                您好！我是锦绣华裳智能助手。请问有什么关于中国民族服饰的问题我可以帮您解答吗？
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-area">
+                        <div class="input-wrapper">
+                            <textarea id="chatInput" placeholder="输入您的问题..." rows="1"></textarea>
+                        </div>
+                        <button class="send-btn" onclick="sendMessage()">
+                            <span class="material-icons-round">send</span>
+                        </button>
+                    </div>
+                    
+                    <button class="generate-btn" id="generateBtn" onclick="generateImage()">
+                        <span class="material-icons-round">auto_awesome</span>
+                        生成民族服饰图片
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 生成结果 -->
+        <div class="glass-card result-section" id="resultSection">
+            <h2 class="card-title">
+                <span class="material-icons-round">image</span>
+                生成结果
+            </h2>
+            <img id="resultImage" class="result-image" alt="生成结果">
+            <div class="result-actions">
+                <button class="result-btn primary" onclick="downloadImage()">
+                    <span class="material-icons-round">download</span>
+                    下载图片
+                </button>
+                <button class="result-btn secondary" onclick="shareImage()">
+                    <span class="material-icons-round">share</span>
+                    分享
+                </button>
+            </div>
+        </div>
+
+        <!-- 加载动画 -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>正在处理中，请稍候...</p>
+        </div>
+    </div>
+
+    <!-- 提示信息 -->
+    <div class="toast" id="toast"></div>
+
+    <footer>
+        <p>基于 LLaVA 多模态大模型驱动 | <a href="https://github.com/haotian-liu/LLaVA">LLaVA Project</a></p>
+    </footer>
+
+    <script>
+        // 全局变量
+        let uploadedImage = null;
+        let conversationHistory = [];
+        
+        // API 配置
+        const API_BASE = 'http://localhost:20000';
+        
+        // DOM 元素
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const previewImage = document.getElementById('previewImage');
+        const chatContainer = document.getElementById('chatContainer');
+        const chatInput = document.getElementById('chatInput');
+        const toast = document.getElementById('toast');
+        const loading = document.getElementById('loading');
+        const resultSection = document.getElementById('resultSection');
+        const resultImage = document.getElementById('resultImage');
+
+        // 文件上传处理
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImageUpload(file);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleImageUpload(file);
+            }
+        });
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewImage.classList.add('visible');
+                uploadedImage = e.target.result;
+                showToast('图片上传成功！', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 发送消息
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage('user', message);
+            chatInput.value = '';
+            conversationHistory.push({ role: 'user', content: message });
+
+            // 显示加载
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE}/worker_generate_stream`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        conversation_history: conversationHistory,
+                        image_base64: uploadedImage
+                    })
+                });
+
+                // 添加助手消息
+                const assistantMessage = addMessage('assistant', '');
+                
+                // 流式读取响应
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullResponse = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value);
+                    fullResponse += chunk;
+                    assistantMessage.querySelector('.message-content').textContent = fullResponse;
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+
+                conversationHistory.push({ role: 'assistant', content: fullResponse });
+            } catch (error) {
+                showToast('消息发送失败，请检查服务是否启动', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${role === 'user' ? '👤' : '🎋'}</div>
+                <div class="message-content">${escapeHtml(content)}</div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return messageDiv;
+        }
+
+        // 图片分析
+        async function analyzeImage() {
+            if (!uploadedImage) {
+                showToast('请先上传服饰图片', 'error');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE}/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image_base64: uploadedImage,
+                        model: document.getElementById('modelSelect').value
+                    })
+                });
+
+                const data = await response.json();
+                addMessage('user', '请分析这张服饰图片');
+                addMessage('assistant', data.description || data.result);
+                showToast('分析完成！', 'success');
+            } catch (error) {
+                showToast('分析失败，请检查服务连接', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // 生成图片
+        async function generateImage() {
+            const prompt = chatInput.value.trim() || '一套精美的中国传统服饰';
+            
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        model: document.getElementById('modelSelect').value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.image) {
+                    resultImage.src = `data:image/png;base64,${data.image}`;
+                    resultSection.classList.add('visible');
+                    showToast('图片生成成功！', 'success');
+                } else {
+                    showToast('生成失败，请重试', 'error');
+                }
+            } catch (error) {
+                showToast('生成失败，请检查服务连接', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // 下载图片
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.href = resultImage.src;
+            link.download = `锦绣华裳_${Date.now()}.png`;
+            link.click();
+        }
+
+        // 分享图片
+        function shareImage() {
+            if (navigator.share) {
+                fetch(resultImage.src)
+                    .then(res => res.blob())
+                    .then(blob => {
+                        const file = new File([blob], '锦绣华裳.png', { type: 'image/png' });
+                        navigator.share({
+                            title: '锦绣华裳',
+                            text: '我用锦绣华裳系统生成了中国民族服饰图片',
+                            files: [file]
+                        });
+                    });
+            } else {
+                showToast('您的浏览器不支持分享功能', 'error');
+            }
+        }
+
+        // 工具函数
+        function showToast(message, type = 'info') {
+            toast.textContent = message;
+            toast.className = `toast visible ${type}`;
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3000);
+        }
+
+        function showLoading(show) {
+            loading.classList.toggle('visible', show);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 输入框自动调整高度
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+        });
+
+        // 回车发送
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

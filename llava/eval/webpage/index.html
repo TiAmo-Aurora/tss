@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who's GPT-4's favorite? Battles between State-of-the-Art Chatbots</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <a class="nav-brand" href="#">
+            <span class="emoji">🏔️</span>
+            <span>LLaVA Evaluation</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="https://chat.lmsys.org/">Demo</a></li>
+            <li><a href="https://vicuna.lmsys.org">Blog</a></li>
+            <li><a href="https://github.com/lm-sys/FastChat">GitHub</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="https://github.com/lm-sys/FastChat" class="btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                Star on GitHub
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Who's GPT-4's favorite?</h1>
+            <p style="color: var(--muted); font-size: 18px; position: relative; z-index: 1;">Battles between State-of-the-Art Chatbots</p>
+        </section>
+
+        <div class="content-container">
+            <!-- Selection Area -->
+            <section class="selection-area gradient-orb-card">
+                <div class="selection-row">
+                    <div class="selection-group col-2">
+                        <label for="category-select">Category</label>
+                        <select class="form-control" id="category-select"></select>
+                    </div>
+                    <div class="selection-group col-8">
+                        <label for="question-select">Question</label>
+                        <select class="form-control" id="question-select"></select>
+                    </div>
+                    <div class="selection-group col-nav">
+                        <label>&nbsp;</label>
+                        <div class="nav-buttons">
+                            <button type="button" class="btn-icon" id="prev-question" aria-label="Previous question">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            </button>
+                            <button type="button" class="btn-icon" id="next-question" aria-label="Next question">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Battle Section -->
+            <section class="battle-section">
+                <div class="battle-model">
+                    <span class="battle-score" id="other-score-label">*/10</span>
+                    <img class="model-logo" src="" alt="other model" id="other-model-figure">
+                    <span class="model-name" id="other-model-name">Model</span>
+                </div>
+
+                <div class="battle-vs">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 12L6 24L14 36"/>
+                        <path d="M34 12L42 24L34 36"/>
+                        <line x1="18" y1="8" x2="30" y2="40"/>
+                    </svg>
+                </div>
+
+                <div class="battle-model">
+                    <span class="battle-score" id="our-score-label">*/10</span>
+                    <img class="model-logo our-model" src="figures/vicuna.jpeg" alt="vicuna" id="our-model-figure">
+                    <span class="model-name">LLaVA (Ours)</span>
+                </div>
+            </section>
+
+            <!-- Question Card -->
+            <section class="question-card">
+                <div class="card-label">Question</div>
+                <div class="card-content" id="selected-question"></div>
+            </section>
+
+            <!-- Answer Cards -->
+            <section class="answers-grid">
+                <div class="answer-card expandable-card" id="other-answer-card">
+                    <div class="answer-header answer-header-bg" id="other-model-header-bg">
+                        <span class="answer-title" id="other-model-header">Assistant #1</span>
+                        <select class="selection-group answer-model-select" id="model-select"></select>
+                    </div>
+                    <div class="answer-body">
+                        <div class="card-text-container">
+                            <div class="card-text" id="other-model-answer"></div>
+                        </div>
+                        <button class="expand-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            <span>Show more</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="answer-card expandable-card" id="our-answer-card">
+                    <div class="answer-header" id="our-model-header">
+                        <span class="answer-title">Assistant #2 (LLaVA, our model)</span>
+                    </div>
+                    <div class="answer-body">
+                        <div class="card-text-container">
+                            <div class="card-text" id="our-model-answer"></div>
+                        </div>
+                        <button class="expand-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            <span>Show more</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Evaluation Card -->
+            <section class="evaluation-card">
+                <div class="evaluation-header" id="evaluation-header-bg">
+                    <span class="evaluation-title" id="evaluation-header">GPT-4 Evaluation</span>
+                </div>
+                <div class="evaluation-body">
+                    <div class="card-text-container">
+                        <div class="card-text" id="evaluation-result"></div>
+                    </div>
+                    <button class="expand-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <span>Show more</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p class="footer-text">
+                This website is co-authored with <a href="https://openai.com" target="_blank">GPT-4</a>.
+            </p>
+        </footer>
+    </main>
+
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/lib/marked.umd.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+      // Fetch the JSON file
+      fetch('data.json')
+        .then(response => response.json())
+        .then(json_data => {
+            // Populate the models and questions.
+            populateModels(json_data.models);
+            populateQuestions(json_data.questions);
+            displayQuestion(currentQuestionIndex);
+        }).catch(error => console.error(error));
+    </script>
+</body>
+</html>

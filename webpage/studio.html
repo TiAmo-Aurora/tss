@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mira Studio - AI Design Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --colors-primary: #292524;
+            --colors-primary-active: #0c0a09;
+            --colors-canvas: #f5f5f5;
+            --colors-canvas-soft: #fafafa;
+            --colors-surface-card: #ffffff;
+            --colors-surface-strong: #f0efed;
+            --colors-hairline: #e7e5e4;
+            --colors-hairline-strong: #d6d3d1;
+            --colors-ink: #0c0a09;
+            --colors-body: #4e4e4e;
+            --colors-muted: #777169;
+            --colors-muted-soft: #a8a29e;
+            --colors-on-primary: #ffffff;
+            --colors-gradient-lavender: #c8b8e0;
+            --colors-gradient-mint: #a7e5d3;
+            --colors-gradient-peach: #f4c5a8;
+            --gradient-mint: #a7e5d3;
+            --gradient-lavender: #c8b8e0;
+            --rounded-md: 8px;
+            --rounded-lg: 12px;
+            --rounded-xl: 16px;
+            --rounded-pill: 9999px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--colors-canvas);
+            color: var(--colors-body);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Studio Layout */
+        .studio-container {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            height: calc(100vh - 72px);
+            margin-top: 72px;
+        }
+
+        /* Left Panel - Chat & Generated Image */
+        .studio-main {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--colors-hairline);
+        }
+
+        /* Header */
+        .studio-header {
+            padding: 20px 24px;
+            background: var(--colors-surface-card);
+            border-bottom: 1px solid var(--colors-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .studio-title {
+            font-family: 'EB Garamond', serif;
+            font-size: 24px;
+            font-weight: 300;
+            color: var(--colors-ink);
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--colors-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--colors-muted-soft);
+        }
+
+        .status-dot.ready { background: #16a34a; }
+        .status-dot.loading { background: #f59e0b; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--colors-muted);
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--colors-surface-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--colors-ink);
+            margin-bottom: 8px;
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--colors-surface-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--colors-primary);
+            color: var(--colors-on-primary);
+        }
+
+        .message-content {
+            background: var(--colors-surface-card);
+            border: 1px solid var(--colors-hairline);
+            border-radius: var(--rounded-lg);
+            padding: 16px 20px;
+        }
+
+        .message.user .message-content {
+            background: var(--colors-primary);
+            color: var(--colors-on-primary);
+            border-color: var(--colors-primary);
+        }
+
+        .message-content p {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .message-content img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: var(--rounded-md);
+            margin-top: 12px;
+        }
+
+        /* Generated Image Display */
+        .generated-section {
+            padding: 24px;
+            border-top: 1px solid var(--colors-hairline);
+            background: var(--colors-canvas-soft);
+        }
+
+        .generated-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .generated-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--colors-muted);
+        }
+
+        .generated-image-container {
+            background: var(--colors-surface-card);
+            border: 1px solid var(--colors-hairline);
+            border-radius: var(--rounded-xl);
+            overflow: hidden;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .generated-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .generated-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+            color: var(--colors-muted);
+            text-align: center;
+        }
+
+        .generated-placeholder-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--colors-surface-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        /* Chat Input */
+        .chat-input-area {
+            padding: 20px 24px;
+            background: var(--colors-surface-card);
+            border-top: 1px solid var(--colors-hairline);
+        }
+
+        .image-preview-container {
+            display: none;
+            margin-bottom: 12px;
+        }
+
+        .image-preview-container.active {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .image-preview {
+            max-width: 80px;
+            max-height: 60px;
+            border-radius: var(--rounded-md);
+            object-fit: cover;
+        }
+
+        .remove-image {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--colors-primary);
+            color: var(--colors-on-primary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .file-input { display: none; }
+
+        .upload-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--rounded-lg);
+            background: var(--colors-surface-strong);
+            border: 1px solid var(--colors-hairline);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .upload-btn:hover {
+            background: var(--colors-hairline);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid var(--colors-hairline-strong);
+            border-radius: var(--rounded-lg);
+            font-family: inherit;
+            font-size: 15px;
+            background: var(--colors-surface-card);
+            resize: none;
+            min-height: 48px;
+            max-height: 120px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--colors-ink);
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--rounded-lg);
+            background: var(--colors-primary);
+            color: var(--colors-on-primary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover { background: var(--colors-primary-active); }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .generate-btn {
+            width: 100%;
+            height: 52px;
+            margin-top: 12px;
+            border-radius: var(--rounded-lg);
+            background: linear-gradient(135deg, var(--gradient-mint), var(--gradient-lavender));
+            color: var(--colors-ink);
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(168, 184, 224, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Right Panel - Sidebar */
+        .studio-sidebar {
+            background: var(--colors-surface-card);
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sidebar-section {
+            border: 1px solid var(--colors-hairline);
+            border-radius: var(--rounded-xl);
+            padding: 20px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--colors-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--colors-hairline-strong);
+            border-radius: var(--rounded-lg);
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--colors-canvas);
+        }
+
+        .upload-area:hover {
+            border-color: var(--colors-gradient-lavender);
+            background: rgba(200, 184, 224, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--colors-gradient-lavender);
+            background: rgba(200, 184, 224, 0.1);
+        }
+
+        .upload-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--colors-surface-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 12px;
+        }
+
+        .upload-text {
+            font-size: 14px;
+            color: var(--colors-muted);
+        }
+
+        /* Parameters */
+        .param-group {
+            margin-bottom: 20px;
+        }
+
+        .param-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .param-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--colors-muted);
+        }
+
+        .param-value {
+            font-weight: 600;
+            color: var(--colors-ink);
+        }
+
+        .param-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--colors-hairline);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .param-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--colors-primary);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .param-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Quick Prompts */
+        .quick-prompts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quick-prompt {
+            padding: 12px 16px;
+            border: 1px solid var(--colors-hairline);
+            border-radius: var(--rounded-md);
+            background: var(--colors-canvas);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--colors-body);
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .quick-prompt:hover {
+            background: var(--colors-surface-strong);
+            border-color: var(--colors-hairline-strong);
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(245, 245, 245, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-content {
+            background: var(--colors-surface-card);
+            padding: 40px 48px;
+            border-radius: var(--rounded-xl);
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--colors-hairline);
+            border-top-color: var(--colors-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--colors-ink);
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 201;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--colors-surface-card);
+            padding: 14px 20px;
+            border-radius: var(--rounded-lg);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.success { border-left: 4px solid #16a34a; }
+        .toast.error { border-left: 4px solid #dc2626; }
+        .toast.warning { border-left: 4px solid #f59e0b; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--colors-canvas); }
+        ::-webkit-scrollbar-thumb { background: var(--colors-hairline-strong); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--colors-muted); }
+
+        /* Constraints Panel */
+        .constraints-panel {
+            background: var(--colors-surface-card);
+            border: 1px solid var(--colors-hairline);
+            border-radius: var(--rounded-xl);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .constraints-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .constraints-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--colors-ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .constraints-badge {
+            background: var(--colors-gradient-lavender);
+            color: var(--colors-ink);
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: var(--rounded-pill);
+            font-weight: 500;
+        }
+
+        .constraint-item {
+            margin-bottom: 14px;
+        }
+
+        .constraint-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .constraint-label {
+            font-size: 13px;
+            color: var(--colors-muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .constraint-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--colors-ink);
+            padding: 8px 12px;
+            background: var(--colors-surface-strong);
+            border-radius: var(--rounded-md);
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+        }
+
+        .constraint-value.empty {
+            color: var(--colors-muted-soft);
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .constraint-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--colors-hairline-strong);
+            border-radius: var(--rounded-md);
+            font-family: inherit;
+            font-size: 14px;
+            background: var(--colors-surface-card);
+            cursor: pointer;
+        }
+
+        .constraint-select:focus {
+            outline: none;
+            border-color: var(--colors-ink);
+        }
+
+        .constraints-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--colors-hairline);
+        }
+
+        .constraint-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: var(--rounded-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .constraint-btn.primary {
+            background: var(--colors-primary);
+            color: var(--colors-on-primary);
+        }
+
+        .constraint-btn.primary:hover {
+            background: var(--colors-primary-active);
+        }
+
+        .constraint-btn.secondary {
+            background: var(--colors-surface-strong);
+            color: var(--colors-ink);
+            border: 1px solid var(--colors-hairline);
+        }
+
+        .constraint-btn.secondary:hover {
+            background: var(--colors-hairline);
+        }
+
+        .constraint-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .generate-design-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: var(--rounded-lg);
+            background: linear-gradient(135deg, #a7e5d3, #c8b8e0);
+            color: var(--colors-ink);
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .generate-design-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(168, 184, 224, 0.4);
+        }
+
+        .generate-design-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .constraint-hint {
+            font-size: 12px;
+            color: var(--colors-muted);
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .studio-container {
+                grid-template-columns: 1fr;
+            }
+            .studio-sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="studio-container">
+        <!-- Main Chat Area -->
+        <div class="studio-main">
+            <div class="studio-header">
+                <span class="studio-title">Creative Studio</span>
+                <div class="status">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Connecting...</span>
+                </div>
+            </div>
+
+            <div class="chat-area" id="chatArea">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">💡</div>
+                    <h3>Ready to Create</h3>
+                    <p>Upload an image or type a message to start designing</p>
+                </div>
+            </div>
+
+            <!-- Generated Image Display -->
+            <div class="generated-section" id="generatedSection" style="display: none;">
+                <div class="generated-header">
+                    <div class="generated-title">
+                        <span>✨</span>
+                        <span>Generated Design</span>
+                    </div>
+                </div>
+                <div class="generated-image-container" id="generatedImageContainer">
+                    <div class="generated-placeholder">
+                        <div class="generated-placeholder-icon">🎨</div>
+                        <p>Generated designs will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="image-preview-container" id="imagePreviewContainer">
+                    <img class="image-preview" id="imagePreview" alt="Preview">
+                    <button class="remove-image" id="removeImage">×</button>
+                </div>
+
+                <div class="chat-input-wrapper">
+                    <input type="file" class="file-input" id="fileInput" accept="image/*">
+                    <button class="upload-btn" id="uploadBtn" title="Upload Image">🖼</button>
+                    <textarea class="chat-input" id="messageInput" placeholder="Describe your design idea..." rows="1"></textarea>
+                    <button class="send-btn" id="sendBtn" title="Send">➤</button>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">
+                    <span>✨</span>
+                    <span>Generate Design</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="studio-sidebar">
+            <!-- Design Constraints -->
+            <div class="constraints-panel">
+                <div class="constraints-header">
+                    <div class="constraints-title">
+                        <span>📋</span>
+                        <span>设计约束</span>
+                    </div>
+                    <span class="constraints-badge" id="constraintsBadge">收集中</span>
+                </div>
+
+                <div class="constraint-item">
+                    <div class="constraint-label">
+                        <span>👘</span>
+                        <span>民族</span>
+                    </div>
+                    <select class="constraint-select" id="ethnicitySelect">
+                        <option value="">请选择民族...</option>
+                        <option value="汉服">汉服</option>
+                        <option value="苗族">苗族</option>
+                        <option value="藏族">藏族</option>
+                        <option value="蒙古族">蒙古族</option>
+                        <option value="回族">回族</option>
+                        <option value="壮族">壮族</option>
+                        <option value="维吾尔族">维吾尔族</option>
+                        <option value="傣族">傣族</option>
+                        <option value="彝族">彝族</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="constraint-item">
+                    <div class="constraint-label">
+                        <span>🎨</span>
+                        <span>风格</span>
+                    </div>
+                    <select class="constraint-select" id="styleSelect">
+                        <option value="">请选择风格...</option>
+                        <option value="传统">传统</option>
+                        <option value="现代">现代</option>
+                        <option value="简约">简约</option>
+                        <option value="华丽">华丽</option>
+                        <option value="优雅">优雅</option>
+                        <option value="休闲">休闲</option>
+                        <option value="民族风">民族风</option>
+                        <option value="混搭">混搭</option>
+                    </select>
+                </div>
+
+                <div class="constraint-item">
+                    <div class="constraint-label">
+                        <span>👤</span>
+                        <span>性别</span>
+                    </div>
+                    <select class="constraint-select" id="genderSelect">
+                        <option value="">请选择性别...</option>
+                        <option value="男装">男装</option>
+                        <option value="女装">女装</option>
+                        <option value="中性">中性</option>
+                    </select>
+                </div>
+
+                <div class="constraint-item">
+                    <div class="constraint-label">
+                        <span>🎨</span>
+                        <span>风格预设</span>
+                    </div>
+                    <select class="constraint-select" id="stylePresetSelect">
+                        <option value="">不指定（使用默认）</option>
+                        <option value="传统华服">传统华服 - 经典传统款式</option>
+                        <option value="新中式">新中式 - 传统现代融合</option>
+                        <option value="简约素雅">简约素雅 - 简洁大方</option>
+                        <option value="华丽繁复">华丽繁复 - 精致华丽</option>
+                        <option value="休闲日常">休闲日常 - 舒适自然</option>
+                        <option value="礼服盛装">礼服盛装 - 庄重典雅</option>
+                    </select>
+                </div>
+
+                <div class="constraints-actions">
+                    <button class="constraint-btn secondary" id="resetConstraintsBtn">重置</button>
+                    <button class="constraint-btn primary" id="confirmConstraintsBtn">确认约束</button>
+                </div>
+
+                <button class="generate-design-btn" id="generateDesignBtn" disabled>
+                    <span>✨</span>
+                    <span>生成设计图</span>
+                </button>
+
+                <p class="constraint-hint" id="constraintHint">请先完成约束设置</p>
+            </div>
+
+            <!-- Reference Image -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">📤 Reference Image</div>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">🖼</div>
+                    <div class="upload-text">Drop image or click to upload</div>
+                </div>
+            </div>
+
+            <!-- Parameters -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">⚙️ Parameters</div>
+
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Temperature</span>
+                        <span class="param-value" id="tempValue">0.2</span>
+                    </div>
+                    <input type="range" class="param-slider" id="temperature" min="0" max="1" step="0.1" value="0.2">
+                </div>
+
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Top-P</span>
+                        <span class="param-value" id="topPValue">0.7</span>
+                    </div>
+                    <input type="range" class="param-slider" id="topP" min="0" max="1" step="0.1" value="0.7">
+                </div>
+
+                <div class="param-group">
+                    <div class="param-label">
+                        <span>Max Tokens</span>
+                        <span class="param-value" id="maxTokensValue">1024</span>
+                    </div>
+                    <input type="range" class="param-slider" id="maxTokens" min="256" max="2048" step="128" value="1024">
+                </div>
+            </div>
+
+            <!-- Quick Prompts -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">🚀 Quick Ideas</div>
+                <div class="quick-prompts">
+                    <button class="quick-prompt" onclick="insertPrompt('Design a modern minimalist dress')">Modern Minimalist Dress</button>
+                    <button class="quick-prompt" onclick="insertPrompt('Create an elegant evening gown')">Elegant Evening Gown</button>
+                    <button class="quick-prompt" onclick="insertPrompt('Generate a casual streetwear outfit')">Casual Streetwear</button>
+                    <button class="quick-prompt" onclick="insertPrompt('Design traditional Chinese attire with modern twist')">Modern Traditional</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p class="loading-text" id="loadingText">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // State
+        const state = {
+            messages: [],
+            currentImage: null,
+            currentImageBase64: null,
+            isGenerating: false,
+            generatedImage: null,
+            constraints: {
+                ethnicity: null,
+                style: null,
+                gender: null,
+                confirmed: false
+            },
+            stylePreset: null,
+            aiIdentity: null
+        };
+
+        // DOM Elements
+        const els = {
+            chatArea: document.getElementById('chatArea'),
+            emptyState: document.getElementById('emptyState'),
+            messageInput: document.getElementById('messageInput'),
+            fileInput: document.getElementById('fileInput'),
+            uploadBtn: document.getElementById('uploadBtn'),
+            sendBtn: document.getElementById('sendBtn'),
+            generateBtn: document.getElementById('generateBtn'),
+            imagePreviewContainer: document.getElementById('imagePreviewContainer'),
+            imagePreview: document.getElementById('imagePreview'),
+            removeImage: document.getElementById('removeImage'),
+            uploadArea: document.getElementById('uploadArea'),
+            loadingOverlay: document.getElementById('loadingOverlay'),
+            loadingText: document.getElementById('loadingText'),
+            statusDot: document.getElementById('statusDot'),
+            statusText: document.getElementById('statusText'),
+            toastContainer: document.getElementById('toastContainer'),
+            temperature: document.getElementById('temperature'),
+            topP: document.getElementById('topP'),
+            maxTokens: document.getElementById('maxTokens'),
+            tempValue: document.getElementById('tempValue'),
+            topPValue: document.getElementById('topPValue'),
+            maxTokensValue: document.getElementById('maxTokensValue'),
+            generatedSection: document.getElementById('generatedSection'),
+            generatedImageContainer: document.getElementById('generatedImageContainer'),
+            // Constraint elements
+            ethnicitySelect: document.getElementById('ethnicitySelect'),
+            styleSelect: document.getElementById('styleSelect'),
+            genderSelect: document.getElementById('genderSelect'),
+            stylePresetSelect: document.getElementById('stylePresetSelect'),
+            constraintsBadge: document.getElementById('constraintsBadge'),
+            confirmConstraintsBtn: document.getElementById('confirmConstraintsBtn'),
+            resetConstraintsBtn: document.getElementById('resetConstraintsBtn'),
+            generateDesignBtn: document.getElementById('generateDesignBtn'),
+            constraintHint: document.getElementById('constraintHint')
+        };
+
+        // API Functions
+        async function checkHealth() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                if (data.model_loaded) {
+                    els.statusDot.className = 'status-dot ready';
+                    els.statusText.textContent = 'Ready';
+                } else {
+                    els.statusDot.className = 'status-dot loading';
+                    els.statusText.textContent = 'Model loading...';
+                }
+                return data;
+            } catch (error) {
+                els.statusDot.className = 'status-dot';
+                els.statusText.textContent = 'Offline';
+                return null;
+            }
+        }
+
+        async function sendMessage(message, image = null, generateImage = false) {
+            const params = {
+                message: message,
+                image: image,
+                model_name: 'llava-v1.5-13b',
+                temperature: parseFloat(els.temperature.value),
+                top_p: parseFloat(els.topP.value),
+                max_new_tokens: parseInt(els.maxTokens.value),
+            };
+
+            const endpoint = generateImage ? '/chat-with-generation' : '/chat';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(params),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Constraint Functions
+        function updateConstraintUI() {
+            const { ethnicity, style, gender, confirmed } = state.constraints;
+
+            // Update selects
+            els.ethnicitySelect.value = ethnicity || '';
+            els.styleSelect.value = style || '';
+            els.genderSelect.value = gender || '';
+
+            // Update badge
+            const allSet = ethnicity && style && gender;
+            if (confirmed) {
+                els.constraintsBadge.textContent = '已确认';
+                els.constraintsBadge.style.background = '#a7e5d3';
+            } else if (allSet) {
+                els.constraintsBadge.textContent = '待确认';
+                els.constraintsBadge.style.background = '#f4c5a8';
+            } else {
+                els.constraintsBadge.textContent = '收集中';
+                els.constraintsBadge.style.background = 'var(--colors-gradient-lavender)';
+            }
+
+            // Update generate button
+            els.generateDesignBtn.disabled = !allSet || !confirmed;
+
+            // Update hint
+            if (!allSet) {
+                const missing = [];
+                if (!ethnicity) missing.push('民族');
+                if (!style) missing.push('风格');
+                if (!gender) missing.push('性别');
+                els.constraintHint.textContent = `请设置: ${missing.join('、')}`;
+            } else if (!confirmed) {
+                els.constraintHint.textContent = '请点击"确认约束"继续';
+            } else {
+                els.constraintHint.textContent = '约束已确认，可以生成设计';
+            }
+        }
+
+        async function updateConstraintsToServer() {
+            try {
+                const response = await fetch('/constraints', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ethnicity: state.constraints.ethnicity,
+                        style: state.constraints.style,
+                        gender: state.constraints.gender
+                    })
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('Update constraints error:', error);
+            }
+        }
+
+        async function fetchConstraintsFromServer() {
+            try {
+                const response = await fetch('/constraints');
+                const data = await response.json();
+                if (data.success) {
+                    state.constraints = { ...state.constraints, ...data.constraints };
+                    updateConstraintUI();
+                }
+            } catch (error) {
+                console.error('Fetch constraints error:', error);
+            }
+        }
+
+        function handleConstraintChange() {
+            state.constraints.ethnicity = els.ethnicitySelect.value || null;
+            state.constraints.style = els.styleSelect.value || null;
+            state.constraints.gender = els.genderSelect.value || null;
+            state.constraints.confirmed = false;
+            updateConstraintUI();
+            updateConstraintsToServer();
+        }
+
+        function handleStylePresetChange() {
+            state.stylePreset = els.stylePresetSelect.value || null;
+        }
+
+        async function confirmConstraints() {
+            if (!state.constraints.ethnicity || !state.constraints.style || !state.constraints.gender) {
+                showToast('请先完成所有约束设置', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/constraints/confirm', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    state.constraints.confirmed = true;
+                    updateConstraintUI();
+                    showToast('约束已确认，可以生成设计图', 'success');
+                } else {
+                    showToast(data.error || '确认失败', 'error');
+                }
+            } catch (error) {
+                console.error('Confirm constraints error:', error);
+                showToast('确认失败', 'error');
+            }
+        }
+
+        async function resetConstraints() {
+            try {
+                await fetch('/constraints/reset', { method: 'POST' });
+                state.constraints = { ethnicity: null, style: null, gender: null, confirmed: false };
+                updateConstraintUI();
+                showToast('约束已重置', 'success');
+            } catch (error) {
+                console.error('Reset constraints error:', error);
+            }
+        }
+
+        async function generateDesign() {
+            if (!state.constraints.confirmed) {
+                showToast('请先确认约束', 'warning');
+                return;
+            }
+
+            const message = els.messageInput.value.trim();
+            if (!message) {
+                showToast('请输入设计描述', 'warning');
+                return;
+            }
+
+            els.generateDesignBtn.disabled = true;
+            showLoading('正在生成设计...');
+
+            try {
+                const response = await fetch('/generate-design', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        image: state.currentImageBase64,
+                        model_name: 'llava-v1.5-13b',
+                        temperature: parseFloat(els.temperature.value),
+                        top_p: parseFloat(els.topP.value),
+                        max_new_tokens: parseInt(els.maxTokens.value),
+                        style_preset: state.stylePreset
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    addMessage('user', message, state.currentImageBase64 ? `data:image/png;base64,${state.currentImageBase64}` : null);
+                    addMessage('assistant', data.llava_response);
+                    showGeneratedImage(data.image);
+                    showToast('设计图生成成功', 'success');
+                    els.messageInput.value = '';
+                } else {
+                    showToast(data.error || '生成失败', 'error');
+                }
+            } catch (error) {
+                console.error('Generate design error:', error);
+                showToast('生成失败', 'error');
+            } finally {
+                hideLoading();
+                updateConstraintUI();
+            }
+        }
+
+        // UI Functions
+        function showLoading(text = 'Processing...') {
+            els.loadingText.textContent = text;
+            els.loadingOverlay.classList.add('active');
+        }
+
+        function hideLoading() {
+            els.loadingOverlay.classList.remove('active');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: '✓', error: '✕', warning: '⚠' };
+            toast.innerHTML = `<span>${icons[type]}</span><span>${message}</span>`;
+            els.toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function addMessage(role, content, image = null) {
+            if (els.emptyState) {
+                els.emptyState.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            const avatarIcon = role === 'user' ? '👤' : '🤖';
+
+            let imageHtml = '';
+            if (image) {
+                imageHtml = `<img src="${image}" alt="Image">`;
+            }
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatarIcon}</div>
+                <div class="message-content">
+                    ${imageHtml}
+                    <p>${escapeHtml(content)}</p>
+                </div>
+            `;
+
+            els.chatArea.appendChild(messageDiv);
+            els.chatArea.scrollTop = els.chatArea.scrollHeight;
+
+            state.messages.push({ role, content, image });
+        }
+
+        function showGeneratedImage(base64Image) {
+            els.generatedSection.style.display = 'block';
+            els.generatedImageContainer.innerHTML = `<img src="data:image/png;base64,${base64Image}" alt="Generated design">`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function setInputImage(file) {
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.currentImage = file;
+                state.currentImageBase64 = e.target.result;
+                els.imagePreview.src = e.target.result;
+                els.imagePreviewContainer.classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Event Listeners
+        els.ethnicitySelect.addEventListener('change', handleConstraintChange);
+        els.styleSelect.addEventListener('change', handleConstraintChange);
+        els.genderSelect.addEventListener('change', handleConstraintChange);
+        els.stylePresetSelect.addEventListener('change', handleStylePresetChange);
+        els.confirmConstraintsBtn.addEventListener('click', confirmConstraints);
+        els.resetConstraintsBtn.addEventListener('click', resetConstraints);
+        els.generateDesignBtn.addEventListener('click', generateDesign);
+
+        // Image upload handling
+        els.uploadArea.addEventListener('click', () => els.fileInput.click());
+        els.uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            els.uploadArea.style.borderColor = 'var(--colors-ink)';
+        });
+        els.uploadArea.addEventListener('dragleave', () => {
+            els.uploadArea.style.borderColor = 'var(--colors-hairline)';
+        });
+        els.uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            els.uploadArea.style.borderColor = 'var(--colors-hairline)';
+            if (e.dataTransfer.files[0]) {
+                setInputImage(e.dataTransfer.files[0]);
+            }
+        });
+        els.fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) setInputImage(e.target.files[0]);
+        });
+        els.removeImage.addEventListener('click', () => {
+            state.currentImage = null;
+            state.currentImageBase64 = null;
+            els.imagePreview.src = '';
+            els.imagePreviewContainer.classList.remove('active');
+        });
+
+
+        function clearInputImage() {
+            state.currentImage = null;
+            state.currentImageBase64 = null;
+            els.fileInput.value = '';
+            els.imagePreviewContainer.classList.remove('active');
+        }
+
+        function updateParamDisplay() {
+            els.tempValue.textContent = els.temperature.value;
+            els.topPValue.textContent = els.topP.value;
+            els.maxTokensValue.textContent = els.maxTokens.value;
+        }
+
+        function insertPrompt(text) {
+            els.messageInput.value = text;
+            els.messageInput.focus();
+        }
+
+        // Event Handlers
+        async function handleSend(generateImage = false) {
+            const message = els.messageInput.value.trim();
+            if (!message && !state.currentImage) {
+                showToast('Please enter a message or upload an image', 'warning');
+                return;
+            }
+
+            if (state.isGenerating) {
+                showToast('Already generating, please wait...', 'warning');
+                return;
+            }
+
+            state.isGenerating = true;
+            els.sendBtn.disabled = true;
+            els.generateBtn.disabled = true;
+
+            addMessage('user', message, state.currentImageBase64);
+
+            els.messageInput.value = '';
+            clearInputImage();
+
+            showLoading(generateImage ? 'Generating design...' : 'Processing...');
+
+            try {
+                const result = await sendMessage(message, state.currentImageBase64, generateImage);
+
+                if (result.success) {
+                    const responseText = result.response || result.llava_response || '';
+                    addMessage('assistant', responseText);
+
+                    if (generateImage && result.image) {
+                        showGeneratedImage(result.image);
+                        showToast('Design generated successfully!', 'success');
+                    }
+                } else {
+                    throw new Error(result.detail || 'Generation failed');
+                }
+            } catch (error) {
+                showToast(`Error: ${error.message}`, 'error');
+            } finally {
+                state.isGenerating = false;
+                els.sendBtn.disabled = false;
+                els.generateBtn.disabled = false;
+                hideLoading();
+            }
+        }
+
+        // Initialize
+        async function fetchStylePresets() {
+            try {
+                const response = await fetch('/style-presets');
+                const data = await response.json();
+                if (data.success) {
+                    state.aiIdentity = data.ai_identity;
+                    // 可以用 data.presets 动态渲染预设选项
+                }
+            } catch (error) {
+                console.error('Fetch style presets error:', error);
+            }
+        }
+
+        function init() {
+            checkHealth();
+            fetchConstraintsFromServer();
+            fetchStylePresets();
+            setInterval(checkHealth, 30000);
+
+            els.sendBtn.addEventListener('click', () => handleSend(false));
+            els.generateBtn.addEventListener('click', () => handleSend(true));
+
+            els.messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend(false);
+                }
+            });
+
+            els.messageInput.addEventListener('input', () => {
+                els.messageInput.style.height = 'auto';
+                els.messageInput.style.height = Math.min(els.messageInput.scrollHeight, 120) + 'px';
+            });
+
+            els.uploadBtn.addEventListener('click', () => els.fileInput.click());
+            els.fileInput.addEventListener('change', (e) => setInputImage(e.target.files[0]));
+
+            els.uploadArea.addEventListener('click', () => els.fileInput.click());
+            els.uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                els.uploadArea.classList.add('dragover');
+            });
+            els.uploadArea.addEventListener('dragleave', () => {
+                els.uploadArea.classList.remove('dragover');
+            });
+            els.uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                els.uploadArea.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    setInputImage(file);
+                }
+            });
+
+            els.removeImage.addEventListener('click', clearInputImage);
+
+            [els.temperature, els.topP, els.maxTokens].forEach(slider => {
+                slider.addEventListener('input', updateParamDisplay);
+            });
+
+            console.log('Mira Studio initialized');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
